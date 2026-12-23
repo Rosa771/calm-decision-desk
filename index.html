@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>冷静决策台 — 纠结的二选一，30 秒理清楚</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">冷静决策台</span>
+        <span class="status-pill" id="modePill">V2 真实 AI 就绪</span>
+      </div>
+      <button type="button" class="ghost-btn" id="historyBtn" aria-expanded="false">
+        历史判决 <span class="count-badge" id="historyCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <p class="eyebrow">二选一 · 客观梳理工具</p>
+      <h1>纠结的二选一，30 秒理清楚。</h1>
+      <p class="subtitle">
+        写下犹豫的事、两个选项和你的前提，帮你中立理清客观差异、待确认条件和各自现实成本，最后给你一个 10 分钟能开始的下一步。
+      </p>
+    </section>
+
+    <section class="desk-card" aria-label="输入你的纠结">
+      <div class="preset-row">
+        <span class="field-label">点一下快速试玩：</span>
+        <div class="preset-chips" id="presetChips"></div>
+      </div>
+
+      <form id="decisionForm" novalidate>
+        <div class="field-group">
+          <label for="dilemmaInput" class="field-label">你正在纠结什么？</label>
+          <textarea
+            id="dilemmaInput"
+            rows="3"
+            placeholder="例：纠结要不要投那个要求 3 年经验的 15K AI 产品岗，怕自己零基础被刷下来丢人……"
+            required
+          ></textarea>
+          <p class="field-error" id="formError" role="alert" hidden></p>
+        </div>
+
+        <div class="ab-grid">
+          <div class="field-group">
+            <label for="optionA" class="field-label">选项 A <span class="opt">(选填)</span></label>
+            <input id="optionA" type="text" placeholder="例：先投了再说" />
+          </div>
+          <div class="field-group">
+            <label for="optionB" class="field-label">选项 B <span class="opt">(选填)</span></label>
+            <input id="optionB" type="text" placeholder="例：等作品集更完美再投" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="contextInput" class="field-label">你的现状 / 关键前提 <span class="opt">(选填，避免 AI 乱猜)</span></label>
+          <input
+            id="contextInput"
+            type="text"
+            placeholder="例：旧耳机好好的，只是想尝鲜新款；或：洗完肯定吹干，晚上不出门"
+          />
+        </div>
+
+        <div class="form-footer">
+          <div class="tone-picker" role="radiogroup" aria-label="选择直白程度">
+            <span class="field-label">详略程度</span>
+            <div class="segmented">
+              <button type="button" class="seg-btn is-active" data-tone="brief" role="radio" aria-checked="true">精简</button>
+              <button type="button" class="seg-btn" data-tone="detailed" role="radio" aria-checked="false">展开</button>
+            </div>
+          </div>
+          <button type="submit" class="primary-btn" id="submitBtn">帮我理清</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="verdict-section" id="verdictSection" hidden aria-live="polite">
+      <div class="verdict-card">
+        <div class="verdict-meta">
+          <span class="verdict-id" id="verdictId">分析单 #001</span>
+          <div class="meta-right">
+            <span class="tone-tag" id="verdictTone">精简</span>
+            <span class="verdict-time" id="verdictTime"></span>
+          </div>
+        </div>
+
+        <p class="verdict-question" id="verdictQuestion"></p>
+
+        <div class="verdict-block blindspot-block">
+          <h2 class="block-label">核心差异（客观对比）</h2>
+          <p class="block-body" id="verdictBlindspot"></p>
+        </div>
+
+        <div class="verdict-block">
+          <div class="block-head">
+            <h2 class="block-label">还需你自己确认的条件</h2>
+            <span class="reversibility-tag" id="reversibilityTag">可逆决策</span>
+          </div>
+          <p class="block-body" id="verdictWorst"></p>
+        </div>
+
+        <div class="verdict-block">
+          <h2 class="block-label">各自的现实成本（延后 ≠ 放弃）</h2>
+          <div class="clash-grid">
+            <div class="clash-col">
+              <span class="clash-title" id="clashTitleA">选 A 的成本</span>
+              <p id="clashBodyA"></p>
+            </div>
+            <div class="clash-col">
+              <span class="clash-title" id="clashTitleB">选 B 的成本</span>
+              <p id="clashBodyB"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="verdict-block action-block">
+          <h2 class="block-label">接下来 10 分钟先做这件小事</h2>
+          <p class="action-text" id="verdictAction"></p>
+          <div class="timer-bar">
+            <span class="timer-display" id="timerDisplay">10:00</span>
+            <div class="timer-controls">
+              <button type="button" class="secondary-btn" id="timerToggleBtn">开始 10 分钟倒计时</button>
+              <button type="button" class="ghost-btn" id="timerResetBtn">重置</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="verdict-actions">
+          <button type="button" class="secondary-btn" id="copyBtn">复制结果</button>
+          <button type="button" class="ghost-btn" id="resetFormBtn">换个问题重来</button>
+        </div>
+      </div>
+      <p class="demo-note" id="sourceNote">
+        正在连接后端接口调用 DeepSeek-V3，密钥仅保存在服务端环境变量中。
+      </p>
+    </section>
+  </main>
+
+  <aside class="drawer" id="historyDrawer" hidden aria-label="历史判决记录">
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2>历史判决</h2>
+        <button type="button" class="ghost-btn" id="closeDrawerBtn">关闭</button>
+      </div>
+      <div class="drawer-list" id="historyList"></div>
+      <div class="drawer-footer">
+        <button type="button" class="ghost-btn danger-text" id="clearHistoryBtn">清空记录</button>
+      </div>
+    </div>
+  </aside>
+
+  <footer class="footer">
+    <p>冷静决策台 · 朵朵独立产品原型 V1 · 拒绝和稀泥与情绪谄媚</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
